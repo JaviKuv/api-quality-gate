@@ -1,0 +1,10 @@
+[
+  {"name":"Health check","method":"GET","path":"/health","expect":{"status":200,"headers":{"Content-Type":"application/json"},"json":{"status":"ok"}}},
+  {"name":"Create inventory item","method":"POST","path":"/items","body":{"sku":"DEMO-42","quantity":5},"expect":{"status":201,"json":{"sku":"DEMO-42","quantity":5}},"capture":{"item_id":"id"}},
+  {"name":"Fetch created item","method":"GET","path":"/items/${item_id}","expect":{"status":200,"json":{"id":"${item_id}","quantity":5}}},
+  {"name":"Reject duplicate SKU","method":"POST","path":"/items","body":{"sku":"DEMO-42","quantity":1},"expect":{"status":409,"json":{"error":"duplicate_sku"}}},
+  {"name":"Reject negative quantity","method":"POST","path":"/items","body":{"sku":"BAD","quantity":-1},"expect":{"status":422,"json":{"error":"validation_failed"}}},
+  {"name":"Reject missing SKU","method":"POST","path":"/items","body":{"quantity":3},"expect":{"status":422,"json":{"error":"validation_failed"}}},
+  {"name":"Remove created item","method":"DELETE","path":"/items/${item_id}","expect":{"status":204}},
+  {"name":"Confirm item is gone","method":"GET","path":"/items/${item_id}","expect":{"status":404,"json":{"error":"not_found"}}}
+]
